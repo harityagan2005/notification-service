@@ -1,0 +1,30 @@
+name: CI/CD Pipeline - notification-service
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.22
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Run Go Tests and Build
+        run: |
+          go test ./...
+          go build ./...
+
+      - name: Build Docker Image
+        run: docker build -t ghcr.io/devforge/notification-service:${{ github.sha }} .
